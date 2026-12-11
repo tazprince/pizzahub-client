@@ -1,10 +1,18 @@
-import Hero from "@/components/home/Hero";
+import CategoriesSection from "@/components/home/CategoriesSection";
+import FeaturedMenu from "@/components/home/FeaturedMenu";
+import HeroSection from "@/components/home/HeroSection";
+import HowItWorks from "@/components/home/HowItWorks";
+import WhyChooseUs from "@/components/home/WhyChooseUs";
 import Image from "next/image";
 
 export default function Home() {
   return (
     <div>
-      <Hero></Hero>
+      <HeroSection></HeroSection>
+      <FeaturedMenu></FeaturedMenu>
+      <CategoriesSection></CategoriesSection>
+      <WhyChooseUs></WhyChooseUs>
+      <HowItWorks></HowItWorks>
     </div>
   );
 }
