@@ -1,5 +1,5 @@
-
 import Link from "next/link";
+import AuthStatus from "@/components/shared/AuthStatus";
 import {
   Pizza,
   Menu,
@@ -49,22 +49,8 @@ const Navbar = () => {
         </div>
 
         {/* Authentication Buttons */}
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/sign-in"
-            className="flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold text-[#29211d] transition hover:bg-orange-100"
-          >
-            <LogIn size={17} />
-            Sign In
-          </Link>
-
-          <Link
-            href="/sign-up"
-            className="flex items-center gap-2 rounded-full bg-[#e74725] px-6 py-2.5 font-semibold text-white shadow-md transition hover:bg-[#c93619]"
-          >
-            Get Started
-            <ArrowRight size={17} />
-          </Link>
+        <div className="hidden md:flex items-center">
+          <AuthStatus />
         </div>
 
         {/* Mobile Navigation */}
@@ -93,21 +79,8 @@ const Navbar = () => {
 
               <hr className="border-orange-100" />
 
-              <Link
-                href="/sign-in"
-                className="flex items-center gap-3 font-semibold text-[#29211d]"
-              >
-                <LogIn size={18} />
-                Sign In
-              </Link>
-
-              <Link
-                href="/sign-up"
-                className="flex items-center justify-center gap-2 rounded-full bg-[#e74725] px-5 py-3 font-semibold text-white transition hover:bg-[#c93619]"
-              >
-                Get Started
-                <ArrowRight size={17} />
-              </Link>
+              {/* Mobile Authentication */}
+              <AuthStatus />
 
             </div>
           </div>
