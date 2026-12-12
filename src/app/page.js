@@ -3,7 +3,7 @@ import FeaturedMenu from "@/components/home/FeaturedMenu";
 import HeroSection from "@/components/home/HeroSection";
 import HowItWorks from "@/components/home/HowItWorks";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
-import Image from "next/image";
+import TestJWT from "@/components/TestJWT";
 
 export default function Home() {
   return (
@@ -13,6 +13,8 @@ export default function Home() {
       <CategoriesSection></CategoriesSection>
       <WhyChooseUs></WhyChooseUs>
       <HowItWorks></HowItWorks>
+      <h1>JWT Testing</h1>
+      <TestJWT />
     </div>
   );
 }
