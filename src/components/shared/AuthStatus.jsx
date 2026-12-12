@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, LogIn, LogOut, UserRound } from "lucide-react";
+import {
+  ArrowRight,
+  LogIn,
+  LogOut,
+  UserRound,
+  LayoutDashboard,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 
@@ -34,20 +40,20 @@ const AuthStatus = () => {
     return (
       <div className="flex items-center gap-2">
         <Link
-            href="/sign-in"
-            className="flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold text-[#29211d] transition hover:bg-orange-100"
-          >
-            <LogIn size={17} />
-            Sign In
-          </Link>
+          href="/sign-in"
+          className="flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold text-[#29211d] transition hover:bg-orange-100"
+        >
+          <LogIn size={17} />
+          Sign In
+        </Link>
 
         <Link
-            href="/sign-up"
-            className="flex items-center gap-2 rounded-full bg-[#e74725] px-6 py-2.5 font-semibold text-white shadow-md transition hover:bg-[#c93619]"
-          >
-            Get Started
-            <ArrowRight size={17} />
-          </Link>
+          href="/sign-up"
+          className="flex items-center gap-2 rounded-full bg-[#e74725] px-6 py-2.5 font-semibold text-white shadow-md transition hover:bg-[#c93619]"
+        >
+          Get Started
+          <ArrowRight size={17} />
+        </Link>
       </div>
     );
   }
@@ -77,6 +83,15 @@ const AuthStatus = () => {
           <UserRound size={20} />
         </div>
       )}
+
+      {/* Dashboard Link */}
+      <Link
+        href="/dashboard"
+        className="flex items-center gap-2 rounded-xl border border-orange-100 px-3 py-2 text-sm font-semibold text-[#29211d] hover:bg-orange-50"
+      >
+        <LayoutDashboard size={17} />
+        <span className="hidden sm:inline">Dashboard</span>
+      </Link>
 
       <button
         onClick={handleSignOut}

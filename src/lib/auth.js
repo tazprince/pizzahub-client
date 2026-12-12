@@ -1,3 +1,4 @@
+
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
@@ -32,21 +33,47 @@ export const auth = betterAuth({
         defaultValue: "customer",
         input: true,
       },
+
+      isBlocked: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+
+      businessName: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+
+      subscriptionPlan: {
+        type: "string",
+        required: false,
+        defaultValue: "free",
+        input: false,
+      },
+
+      subscriptionExpiresAt: {
+        type: "date",
+        required: false,
+        input: false,
+      },
     },
   },
 
   databaseHooks: {
-  user: {
-    create: {
-      before: async (user) => {
-        return {
-          data: {
-            ...user,
-            role: user.role === "vendor" ? "vendor" : "customer",
-          },
-        };
+    user: {
+      create: {
+        before: async (user) => {
+          return {
+            data: {
+              ...user,
+              role: user.role === "vendor" ? "vendor" : "customer",
+            },
+          };
+        },
       },
     },
   },
-},
 });
