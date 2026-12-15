@@ -5,6 +5,7 @@ import { authClient } from "@/lib/auth-client";
 
 const TestJWT = () => {
   const testAPI = async () => {
+    // Generate fresh JWT
     const { data, error } = await authClient.token();
 
     if (error) {
@@ -12,22 +13,48 @@ const TestJWT = () => {
       return;
     }
 
-    console.log("JWT Token:", data.token);
+    // Check Admin Access
+    const adminCheck = await fetch(
+      "http://localhost:8000/api/admin/check",
+      {
+        headers: {
+          Authorization: `Bearer ${data.token}`,
+        },
+      }
+    );
 
-    const res = await fetch("http://localhost:8000/api/profile", {
-      headers: {
-        Authorization: `Bearer ${data.token}`,
-      },
-    });
+    const adminResult = await adminCheck.json();
 
-    const result = await res.json();
+    console.log("Admin Check:", adminResult);
 
-    console.log("Backend Response:", result);
+    if (!adminCheck.ok) {
+      console.log("Admin Access Failed!");
+      return;
+    }
+
+    // Approve Menu Item
+    const response = await fetch(
+      "http://localhost:8000/api/admin/menu/6b1e4223a5146ca3bb39bd7a/status",
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${data.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          status: "approved",
+        }),
+      }
+    );
+
+    const result = await response.json();
+
+    console.log("Approve Result:", result);
   };
 
   return (
     <button onClick={testAPI}>
-      Test JWT API
+      Approve Menu Item
     </button>
   );
 };

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import getCurrentUser from "@/lib/get-current-user";
 import { Users, Pizza, CreditCard } from "lucide-react";
+import Link from "next/link";
 
 const AdminDashboard = async () => {
   const user = await getCurrentUser();
@@ -17,9 +18,7 @@ const AdminDashboard = async () => {
         <div className="rounded-3xl bg-[#29211d] p-8 text-white">
           <p className="text-sm text-orange-200">Admin Dashboard</p>
 
-          <h1 className="mt-3 text-3xl font-bold">
-            Welcome, {user.name}!
-          </h1>
+          <h1 className="mt-3 text-3xl font-bold">Welcome, {user.name}!</h1>
 
           <p className="mt-2 text-orange-100">
             Manage PizzaHub platform activities.
@@ -29,9 +28,7 @@ const AdminDashboard = async () => {
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           <div className="rounded-2xl border border-orange-100 bg-white p-6">
             <Users className="text-[#e74725]" size={30} />
-            <h2 className="mt-4 font-bold text-[#29211d]">
-              Manage Users
-            </h2>
+            <h2 className="mt-4 font-bold text-[#29211d]">Manage Users</h2>
             <p className="mt-2 text-sm text-[#51443d]">
               View and manage customer and vendor accounts.
             </p>
@@ -39,9 +36,7 @@ const AdminDashboard = async () => {
 
           <div className="rounded-2xl border border-orange-100 bg-white p-6">
             <Pizza className="text-[#e74725]" size={30} />
-            <h2 className="mt-4 font-bold text-[#29211d]">
-              Review Menu Items
-            </h2>
+            <h2 className="mt-4 font-bold text-[#29211d]">Review Menu Items</h2>
             <p className="mt-2 text-sm text-[#51443d]">
               Approve or reject submitted menu items.
             </p>
@@ -49,12 +44,19 @@ const AdminDashboard = async () => {
 
           <div className="rounded-2xl border border-orange-100 bg-white p-6">
             <CreditCard className="text-[#e74725]" size={30} />
-            <h2 className="mt-4 font-bold text-[#29211d]">
-              Transactions
-            </h2>
+            <h2 className="mt-4 font-bold text-[#29211d]">Transactions</h2>
             <p className="mt-2 text-sm text-[#51443d]">
               Monitor vendor subscription transactions.
             </p>
+          </div>
+
+          <div className="mt-8">
+            <Link
+              href="/dashboard/admin/menu"
+              className="rounded-xl bg-[#e74725] px-5 py-3 font-semibold text-white hover:bg-[#c93619]"
+            >
+              Manage Menu Items
+            </Link>
           </div>
         </div>
       </div>
