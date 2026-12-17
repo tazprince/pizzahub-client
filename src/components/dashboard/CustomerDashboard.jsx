@@ -14,6 +14,15 @@ import {
   RefreshCw,
 } from "lucide-react";
 
+import {
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+} from "recharts";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const CustomerDashboard = ({ userName }) => {
@@ -22,6 +31,7 @@ const CustomerDashboard = ({ userName }) => {
     pendingOrders: 0,
     acceptedOrders: 0,
     rejectedOrders: 0,
+    cancelledOrders: 0,
   });
 
   const [orders, setOrders] = useState([]);
@@ -62,6 +72,7 @@ const CustomerDashboard = ({ userName }) => {
         pendingOrders: dashboardStats.pendingOrders || 0,
         acceptedOrders: dashboardStats.acceptedOrders || 0,
         rejectedOrders: dashboardStats.rejectedOrders || 0,
+        cancelledOrders: dashboardStats.cancelledOrders || 0,
       });
 
       const customerOrders = Array.isArray(ordersResult)
@@ -106,6 +117,14 @@ const CustomerDashboard = ({ userName }) => {
       color: "bg-red-50 text-red-600",
     },
   ];
+  const orderChartData = [
+    { name: "Pending", value: stats.pendingOrders },
+    { name: "Accepted", value: stats.acceptedOrders },
+    { name: "Rejected", value: stats.rejectedOrders },
+    { name: "Cancelled", value: stats.cancelledOrders },
+  ];
+
+  const orderColors = ["#eab308", "#16a34a", "#dc2626", "#9ca3af"];
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10">
@@ -177,6 +196,47 @@ const CustomerDashboard = ({ userName }) => {
           </div>
 
           <div className="mt-10 overflow-hidden rounded-2xl border border-orange-100 bg-white">
+            {/* Customer Order Analytics */}
+            <div className="mt-8 rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-bold text-[#29211d]">
+                Order Status Overview
+              </h2>
+
+              <p className="mt-1 text-sm text-[#75665d]">
+                Track the status of all your pizza orders.
+              </p>
+
+              {orderChartData.every((item) => item.value === 0) ? (
+                <div className="flex h-[300px] items-center justify-center text-sm text-gray-500">
+                  No order data available yet.
+                </div>
+              ) : (
+                <div className="mt-5 h-[300px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={orderChartData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="45%"
+                        outerRadius={100}
+                        paddingAngle={4}
+                        label
+                      >
+                        {orderChartData.map((entry, index) => (
+                          <Cell key={entry.name} fill={orderColors[index]} />
+                        ))}
+                      </Pie>
+
+                      <Tooltip />
+                      <Legend verticalAlign="bottom" />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </div>
+
             <div className="flex flex-col justify-between gap-3 border-b border-orange-100 p-5 sm:flex-row sm:items-center sm:p-6">
               <div>
                 <h2 className="text-xl font-bold text-[#29211d]">
@@ -197,13 +257,8 @@ const CustomerDashboard = ({ userName }) => {
 
             {orders.length === 0 ? (
               <div className="px-5 py-14 text-center">
-                <ShoppingBag
-                  className="mx-auto text-[#e74725]"
-                  size={38}
-                />
-                <h3 className="mt-3 font-bold text-[#29211d]">
-                  No orders yet
-                </h3>
+                <ShoppingBag className="mx-auto text-[#e74725]" size={38} />
+                <h3 className="mt-3 font-bold text-[#29211d]">No orders yet</h3>
                 <p className="mt-1 text-sm text-[#75665d]">
                   Explore our menu and order your favorite pizza.
                 </p>

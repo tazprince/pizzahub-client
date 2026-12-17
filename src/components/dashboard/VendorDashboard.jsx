@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,6 +13,19 @@ import {
   LoaderCircle,
   RefreshCw,
 } from "lucide-react";
+import {
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
 import { authClient } from "@/lib/auth-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -93,6 +105,22 @@ const VendorDashboard = ({ userName }) => {
       color: "bg-blue-100 text-blue-600",
     },
   ];
+    const orderChartData = [
+    { name: "Pending", value: stats?.pendingOrders ?? 0 },
+    { name: "Accepted", value: stats?.acceptedOrders ?? 0 },
+    { name: "Rejected", value: stats?.rejectedOrders ?? 0 },
+  ];
+
+  const menuChartData = [
+    {
+      name: "Menu Items",
+      Total: stats?.totalMenuItems ?? 0,
+      Active: stats?.activeMenuItems ?? 0,
+      Pending: stats?.pendingMenuItems ?? 0,
+    },
+  ];
+
+  const orderColors = ["#eab308", "#16a34a", "#dc2626"];
 
   if (loading) {
     return (
@@ -140,7 +168,106 @@ const VendorDashboard = ({ userName }) => {
           </div>
         )}
 
+
+        {/* Vendor Dashboard Charts */}
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+
+          {/* Order Status Pie Chart */}
+          <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-[#29211d]">
+              Order Status Overview
+            </h2>
+
+            <p className="mt-1 text-sm text-[#76685f]">
+              Overview of your customer orders.
+            </p>
+
+            {orderChartData.every((item) => item.value === 0) ? (
+              <div className="flex h-[280px] items-center justify-center text-sm text-gray-500">
+                No order data available yet.
+              </div>
+            ) : (
+              <div className="mt-5 h-[280px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={orderChartData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="45%"
+                      outerRadius={85}
+                      paddingAngle={4}
+                      label
+                    >
+                      {orderChartData.map((entry, index) => (
+                        <Cell
+                          key={entry.name}
+                          fill={orderColors[index]}
+                        />
+                      ))}
+                    </Pie>
+
+                    <Tooltip />
+                    <Legend verticalAlign="bottom" />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+
+          {/* Menu Performance Bar Chart */}
+          <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-[#29211d]">
+              Menu Performance
+            </h2>
+
+            <p className="mt-1 text-sm text-[#76685f]">
+              Overview of your menu item status.
+            </p>
+
+            {menuChartData[0].Total === 0 ? (
+              <div className="flex h-[280px] items-center justify-center text-sm text-gray-500">
+                No menu data available yet.
+              </div>
+            ) : (
+              <div className="mt-5 h-[280px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={menuChartData}
+                    margin={{ top: 20, right: 10, left: -15, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis allowDecimals={false} />
+                    <Tooltip />
+                    <Legend />
+
+                    <Bar
+                      dataKey="Total"
+                      fill="#e74725"
+                      radius={[6, 6, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="Active"
+                      fill="#16a34a"
+                      radius={[6, 6, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="Pending"
+                      fill="#eab308"
+                      radius={[6, 6, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+        </div>
+
+
         <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          
           {statCards.map((card) => {
             const Icon = card.icon;
 

@@ -5,6 +5,19 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import toast from "react-hot-toast";
 import {
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
+import {
   Users,
   Store,
   UserRound,
@@ -129,6 +142,20 @@ const AdminDashboard = ({ userName }) => {
       color: "bg-red-50 text-red-600",
     },
   ];
+  const platformChartData = [
+    { name: "Users", value: stats.totalUsers ?? 0 },
+    { name: "Vendors", value: stats.totalVendors ?? 0 },
+    { name: "Customers", value: stats.totalCustomers ?? 0 },
+  ];
+
+  const orderChartData = [
+    { name: "Pending", value: stats.pendingOrders ?? 0 },
+    { name: "Accepted", value: stats.acceptedOrders ?? 0 },
+    { name: "Rejected", value: stats.rejectedOrders ?? 0 },
+  ];
+
+  const platformColors = ["#e74725", "#3b82f6", "#16a34a"];
+  const orderColors = ["#eab308", "#16a34a", "#dc2626"];
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10">
@@ -190,7 +217,90 @@ const AdminDashboard = ({ userName }) => {
           </div>
 
           <div className="mt-10 rounded-2xl border border-orange-100 bg-white p-6">
-            <h2 className="text-xl font-bold text-[#29211d]">
+            {/* Admin Dashboard Charts */}
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+              {/* Platform Overview */}
+              <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-[#29211d]">
+                  Platform Overview
+                </h2>
+
+                <p className="mt-1 text-sm text-[#75665d]">
+                  Users, vendors and customers statistics.
+                </p>
+
+                {platformChartData.every((item) => item.value === 0) ? (
+                  <div className="flex h-[300px] items-center justify-center text-sm text-gray-500">
+                    No platform data available.
+                  </div>
+                ) : (
+                  <div className="mt-5 h-[300px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={platformChartData}
+                        margin={{ top: 20, right: 15, left: -15, bottom: 5 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="name" />
+                        <YAxis allowDecimals={false} />
+                        <Tooltip />
+                        <Bar dataKey="value" radius={[7, 7, 0, 0]}>
+                          {platformChartData.map((entry, index) => (
+                            <Cell
+                              key={entry.name}
+                              fill={platformColors[index]}
+                            />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
+
+              {/* Order Status Overview */}
+              <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-[#29211d]">
+                  Order Status Overview
+                </h2>
+
+                <p className="mt-1 text-sm text-[#75665d]">
+                  Current customer order status distribution.
+                </p>
+
+                {orderChartData.every((item) => item.value === 0) ? (
+                  <div className="flex h-[300px] items-center justify-center text-sm text-gray-500">
+                    No order data available.
+                  </div>
+                ) : (
+                  <div className="mt-5 h-[300px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={orderChartData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="45%"
+                          outerRadius={95}
+                          paddingAngle={4}
+                          label
+                        >
+                          {orderChartData.map((entry, index) => (
+                            <Cell key={entry.name} fill={orderColors[index]} />
+                          ))}
+                        </Pie>
+
+                        <Tooltip />
+                        <Legend verticalAlign="bottom" />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <h2 className="text-xl font-bold text-[#29211d] mt-4">
               Quick Management
             </h2>
 
@@ -207,7 +317,7 @@ const AdminDashboard = ({ userName }) => {
                 <ArrowRight size={17} />
               </Link>
 
-               {/* Manage Users Link */}
+              {/* Manage Users Link */}
               <Link
                 href="/dashboard/admin/users"
                 className="inline-flex items-center gap-2 rounded-xl border border-orange-200 px-5 py-3 text-sm font-semibold text-[#51443d] hover:bg-orange-50"

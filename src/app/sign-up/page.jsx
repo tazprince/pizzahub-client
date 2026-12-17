@@ -28,6 +28,17 @@ const SignUpPage = () => {
     });
   };
 
+  const handleGoogleSignUp = async () => {
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+    } catch (error) {
+      toast.error("Google signup failed. Please try again.");
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -41,7 +52,7 @@ const SignUpPage = () => {
       !/[a-z]/.test(formData.password)
     ) {
       return toast.error(
-        "Password needs 6 characters, uppercase and lowercase letters"
+        "Password needs 6 characters, uppercase and lowercase letters",
       );
     }
 
@@ -80,9 +91,7 @@ const SignUpPage = () => {
             <Pizza size={32} />
           </div>
 
-          <h1 className="text-3xl font-bold text-[#29211d]">
-            Create Account
-          </h1>
+          <h1 className="text-3xl font-bold text-[#29211d]">Create Account</h1>
 
           <p className="mt-2 text-sm text-[#51443d]">
             Join PizzaHub and enjoy delicious pizza!
@@ -188,6 +197,25 @@ const SignUpPage = () => {
             {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-orange-100"></div>
+          <span className="text-sm text-gray-400">OR</span>
+          <div className="h-px flex-1 bg-orange-100"></div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGoogleSignUp}
+          className="flex w-full items-center justify-center gap-3 rounded-xl border border-orange-100 py-3.5 font-semibold text-[#29211d] transition hover:bg-orange-50"
+        >
+          <img
+            src="https://www.google.com/favicon.ico"
+            alt="Google"
+            className="h-5 w-5"
+          />
+          Continue with Google
+        </button>
 
         <p className="mt-6 text-center text-sm text-[#51443d]">
           Already have an account?{" "}
