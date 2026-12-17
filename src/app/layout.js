@@ -1,6 +1,6 @@
+
 import "./globals.css";
-import Navbar from "@/components/shared/Navbar";
-import Footer from "@/components/shared/Footer";
+import AppShell from "@/components/shared/AppShell";
 import ToastProvider from "@/components/shared/ToastProvider";
 
 export const metadata = {
@@ -14,14 +14,7 @@ const RootLayout = ({ children }) => {
     <html lang="en">
       <body className="flex min-h-screen flex-col bg-[#fffaf2]">
         <ToastProvider />
-
-        <Navbar />
-
-        <main className="flex-1">
-          {children}
-        </main>
-
-        <Footer />
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

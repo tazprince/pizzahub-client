@@ -206,6 +206,15 @@ const AdminDashboard = ({ userName }) => {
                 Manage Menu Items
                 <ArrowRight size={17} />
               </Link>
+
+               {/* Manage Users Link */}
+              <Link
+                href="/dashboard/admin/users"
+                className="inline-flex items-center gap-2 rounded-xl border border-orange-200 px-5 py-3 text-sm font-semibold text-[#51443d] hover:bg-orange-50"
+              >
+                Manage Users
+                <ArrowRight size={17} />
+              </Link>
             </div>
           </div>
         </>
