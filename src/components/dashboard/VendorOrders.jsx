@@ -41,9 +41,7 @@ const VendorOrders = () => {
       }
 
       setOrders(
-        Array.isArray(result)
-          ? result
-          : result.orders || result.data || []
+        Array.isArray(result) ? result : result.orders || result.data || [],
       );
     } catch (error) {
       toast.error(error.message);
@@ -72,7 +70,7 @@ const VendorOrders = () => {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ status }),
-        }
+        },
       );
 
       const result = await res.json();
@@ -175,7 +173,7 @@ const VendorOrders = () => {
                 <div>
                   <span
                     className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ${getStatusStyle(
-                      order.status
+                      order.status,
                     )}`}
                   >
                     {order.status}
@@ -211,9 +209,7 @@ const VendorOrders = () => {
 
                 <div className="flex items-start gap-2 text-sm text-[#51443d]">
                   <MapPin size={17} className="mt-0.5 text-[#e74725]" />
-                  <span>
-                    {order.deliveryAddress || "No address"}
-                  </span>
+                  <span>{order.deliveryAddress || "No address"}</span>
                 </div>
               </div>
 
