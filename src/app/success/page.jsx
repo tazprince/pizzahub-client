@@ -11,9 +11,7 @@ function SuccessContent() {
   const sessionId = searchParams.get("session_id");
 
   const [status, setStatus] = useState("loading");
-  const [message, setMessage] = useState(
-    "Verifying your payment..."
-  );
+  const [message, setMessage] = useState("Verifying your payment...");
 
   useEffect(() => {
     const verifyPayment = async () => {
@@ -28,20 +26,14 @@ function SuccessContent() {
 
         if (result.success) {
           setStatus("success");
-          setMessage(
-            "Your Premium Lifetime subscription is now active!"
-          );
+          setMessage("Your Premium Lifetime subscription is now active!");
         } else {
           setStatus("error");
-          setMessage(
-            result.message || "Payment verification failed."
-          );
+          setMessage(result.message || "Payment verification failed.");
         }
       } catch (error) {
         setStatus("error");
-        setMessage(
-          error.message || "Something went wrong."
-        );
+        setMessage(error.message || "Something went wrong.");
       }
     };
 
@@ -51,14 +43,11 @@ function SuccessContent() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-lg">
-
         {status === "loading" && (
           <>
             <LoaderCircle className="mx-auto h-16 w-16 animate-spin text-orange-500" />
 
-            <h1 className="mt-5 text-2xl font-bold">
-              Verifying Payment
-            </h1>
+            <h1 className="mt-5 text-2xl font-bold">Verifying Payment</h1>
 
             <p className="mt-3 text-gray-500">
               Please wait while we verify your Stripe payment.
@@ -74,9 +63,7 @@ function SuccessContent() {
               Payment Successful!
             </h1>
 
-            <p className="mt-3 text-gray-500">
-              {message}
-            </p>
+            <p className="mt-3 text-gray-500">{message}</p>
 
             <p className="mt-4 font-semibold text-green-600">
               Premium Lifetime Plan
@@ -99,9 +86,7 @@ function SuccessContent() {
               Verification Failed
             </h1>
 
-            <p className="mt-3 text-gray-500">
-              {message}
-            </p>
+            <p className="mt-3 text-gray-500">{message}</p>
 
             <Link
               href="/dashboard/vendor/subscription"
@@ -111,7 +96,6 @@ function SuccessContent() {
             </Link>
           </>
         )}
-
       </div>
     </div>
   );

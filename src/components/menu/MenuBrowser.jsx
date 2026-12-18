@@ -46,7 +46,16 @@ const MenuBrowser = () => {
 
         const data = await res.json();
 
-        setMenuItems(data.items || []);
+        const items = data.items || [];
+
+        items.sort((a, b) => {
+          const aPremium = a.vendor?.subscriptionPlan === "premium";
+          const bPremium = b.vendor?.subscriptionPlan === "premium";
+
+          return Number(bPremium) - Number(aPremium);
+        });
+
+        setMenuItems(items);
       } catch (error) {
         console.error(error);
         setError("Unable to load menu items. Please try again.");

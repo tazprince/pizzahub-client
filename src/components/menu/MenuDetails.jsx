@@ -167,9 +167,7 @@ const MenuDetails = ({ itemId }) => {
             {item.itemName}
           </h1>
 
-          <p className="mt-4 leading-7 text-[#75665d]">
-            {item.description}
-          </p>
+          <p className="mt-4 leading-7 text-[#75665d]">{item.description}</p>
 
           <p className="mt-5 text-3xl font-bold text-[#e74725]">
             ৳{item.price}

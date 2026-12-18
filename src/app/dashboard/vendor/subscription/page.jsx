@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -46,9 +45,7 @@ export default function SubscriptionPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(
-          data.message || "Unable to start Stripe Checkout."
-        );
+        throw new Error(data.message || "Unable to start Stripe Checkout.");
       }
 
       if (!data.url) {
@@ -66,9 +63,7 @@ export default function SubscriptionPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">
-          Subscription Plans
-        </h1>
+        <h1 className="text-3xl font-bold">Subscription Plans</h1>
 
         <p className="mt-2 text-gray-500">
           Choose the best plan for your restaurant.
@@ -88,9 +83,7 @@ export default function SubscriptionPage() {
 
           <h3 className="mt-4 text-4xl font-bold">$0</h3>
 
-          <p className="mt-2 text-sm text-gray-500">
-            Free forever
-          </p>
+          <p className="mt-2 text-sm text-gray-500">Free forever</p>
 
           <div className="my-6 space-y-4">
             <p className="flex gap-2">
@@ -166,9 +159,7 @@ export default function SubscriptionPage() {
           </button>
 
           {error && (
-            <p className="mt-3 text-center text-sm text-red-600">
-              {error}
-            </p>
+            <p className="mt-3 text-center text-sm text-red-600">{error}</p>
           )}
         </div>
       </div>
