@@ -1,7 +1,7 @@
 import { authClient } from "@/lib/auth-client";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 // Get logged-in user's JWT token
 const getToken = async () => {
