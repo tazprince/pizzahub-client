@@ -13,8 +13,6 @@ export default function Home() {
       <CategoriesSection></CategoriesSection>
       <WhyChooseUs></WhyChooseUs>
       <HowItWorks></HowItWorks>
-      <h1>JWT Testing</h1>
-      <TestJWT />
     </div>
   );
 }
