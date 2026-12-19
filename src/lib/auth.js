@@ -12,15 +12,27 @@ function createNewClient() {
   const client = new MongoClient(uri, {
     maxPoolSize: 10,
     minPoolSize: 0,
+    serverSelectionTimeoutMS: 10000,
+    connectTimeoutMS: 10000,
   });
 
-  // কানেকশন বা topology বন্ধ হয়ে গেলে ক্যাশ ক্লিয়ার করে দেবে
   client.on("topologyClosed", () => {
-    globalThis._pizzaHubMongoClient = undefined;
-    globalThis._pizzaHubMongoConnectPromise = undefined;
+    if (globalThis._pizzaHubMongoClient === client) {
+      globalThis._pizzaHubMongoClient = undefined;
+      globalThis._pizzaHubMongoConnectPromise = undefined;
+    }
   });
 
   return client;
+}
+
+export function resetMongoCache() {
+  const existing = globalThis._pizzaHubMongoClient;
+  globalThis._pizzaHubMongoClient = undefined;
+  globalThis._pizzaHubMongoConnectPromise = undefined;
+  if (existing) {
+    existing.close().catch(() => {});
+  }
 }
 
 function getMongoClient() {
@@ -32,20 +44,20 @@ function getMongoClient() {
 
 export async function ensureMongoConnected() {
   let client = getMongoClient();
-  const isClosed = client.topology?.isClosed?.();
 
-  if (isClosed) {
-    globalThis._pizzaHubMongoClient = createNewClient();
-    globalThis._pizzaHubMongoConnectPromise = undefined;
-    client = globalThis._pizzaHubMongoClient;
+  if (client.topology?.isClosed?.()) {
+    resetMongoCache();
+    client = getMongoClient();
   }
 
   if (!globalThis._pizzaHubMongoConnectPromise) {
-    globalThis._pizzaHubMongoConnectPromise = client.connect().catch((err) => {
-      globalThis._pizzaHubMongoClient = undefined;
-      globalThis._pizzaHubMongoConnectPromise = undefined;
-      throw err;
-    });
+    globalThis._pizzaHubMongoConnectPromise = client
+      .connect()
+      .then(() => client)
+      .catch((err) => {
+        resetMongoCache();
+        throw err;
+      });
   }
 
   await globalThis._pizzaHubMongoConnectPromise;
@@ -55,4 +67,43 @@ export async function ensureMongoConnected() {
 const client = getMongoClient();
 const db = client.db("pizzahub");
 
-// ... আপনার বাকি betterAuth({ ... }) কোড আগের মতোই থাকবে
+export const auth = betterAuth({
+  database: mongodbAdapter(db, { client }),
+  trustedOrigins: [
+    "http://localhost:3000",
+    "https://pizzahub-client-roan.vercel.app",
+    "https://*.vercel.app",
+  ],
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 6,
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    },
+  },
+  user: {
+    additionalFields: {
+      role: { type: "string", required: true, defaultValue: "customer", input: true },
+      isBlocked: { type: "boolean", required: false, defaultValue: false, input: false },
+      businessName: { type: "string", required: false, input: false },
+      subscriptionPlan: { type: "string", required: false, defaultValue: "free", input: false },
+      subscriptionExpiresAt: { type: "date", required: false, input: false },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => ({
+          data: {
+            ...user,
+            role: user.role === "vendor" ? "vendor" : "customer",
+          },
+        }),
+      },
+    },
+  },
+  plugins: [jwt()],
+});
