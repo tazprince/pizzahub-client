@@ -1,11 +1,34 @@
-import { auth } from "@/lib/auth";
+import { auth, ensureMongoConnected } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+function isTopologyClosedError(error) {
+  return (
+    error?.name === "MongoTopologyClosedError" ||
+    error?.cause?.name === "MongoTopologyClosedError"
+  );
+}
+
 const getCurrentUser = async () => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  await ensureMongoConnected();
+
+  let session;
+  try {
+    session = await auth.api.getSession({
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (!isTopologyClosedError(error)) {
+      throw error;
+    }
+
+    globalThis._pizzaHubMongoConnectPromise = undefined;
+    await ensureMongoConnected();
+
+    session = await auth.api.getSession({
+      headers: await headers(),
+    });
+  }
 
   if (!session?.user) {
     return null;
