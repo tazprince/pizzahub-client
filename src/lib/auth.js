@@ -10,10 +10,11 @@ if (!uri) {
 
 function createNewClient() {
   const client = new MongoClient(uri, {
-    maxPoolSize: 10,
+    maxPoolSize: 1,
     minPoolSize: 0,
-    serverSelectionTimeoutMS: 10000,
-    connectTimeoutMS: 10000,
+    maxIdleTimeMS: 10000,
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 8000,
   });
 
   client.on("topologyClosed", () => {
@@ -64,46 +65,53 @@ export async function ensureMongoConnected() {
   return client;
 }
 
-const client = getMongoClient();
-const db = client.db("pizzahub");
-
-export const auth = betterAuth({
-  database: mongodbAdapter(db, { client }),
-  trustedOrigins: [
-    "http://localhost:3000",
-    "https://pizzahub-client-roan.vercel.app",
-    "https://*.vercel.app",
-  ],
-  emailAndPassword: {
-    enabled: true,
-    minPasswordLength: 6,
-  },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+function buildAuth(client) {
+  const db = client.db("pizzahub");
+  return betterAuth({
+    database: mongodbAdapter(db, { client }),
+    trustedOrigins: [
+      "http://localhost:3000",
+      "https://pizzahub-client-roan.vercel.app",
+      "https://*.vercel.app",
+    ],
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 6,
     },
-  },
-  user: {
-    additionalFields: {
-      role: { type: "string", required: true, defaultValue: "customer", input: true },
-      isBlocked: { type: "boolean", required: false, defaultValue: false, input: false },
-      businessName: { type: "string", required: false, input: false },
-      subscriptionPlan: { type: "string", required: false, defaultValue: "free", input: false },
-      subscriptionExpiresAt: { type: "date", required: false, input: false },
-    },
-  },
-  databaseHooks: {
-    user: {
-      create: {
-        before: async (user) => ({
-          data: {
-            ...user,
-            role: user.role === "vendor" ? "vendor" : "customer",
-          },
-        }),
+    socialProviders: {
+      google: {
+        clientId: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       },
     },
-  },
-  plugins: [jwt()],
-});
+    user: {
+      additionalFields: {
+        role: { type: "string", required: true, defaultValue: "customer", input: true },
+        isBlocked: { type: "boolean", required: false, defaultValue: false, input: false },
+        businessName: { type: "string", required: false, input: false },
+        subscriptionPlan: { type: "string", required: false, defaultValue: "free", input: false },
+        subscriptionExpiresAt: { type: "date", required: false, input: false },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => ({
+            data: {
+              ...user,
+              role: user.role === "vendor" ? "vendor" : "customer",
+            },
+          }),
+        },
+      },
+    },
+    plugins: [jwt()],
+  });
+}
+
+export async function getAuthInstance() {
+  const client = await ensureMongoConnected();
+  return buildAuth(client);
+}
+
+export const auth = buildAuth(getMongoClient());
